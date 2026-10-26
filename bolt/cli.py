@@ -20,7 +20,6 @@ from .targets import collect_all_experiments
 DESCRIPTION = (
     "Comp-BOLT: Comp Bio project Organization, Logging, and Tracing\n"
     "Version: 0.1.0\n"
-    "Well-documented project directories and report generation."
 )
 
 EPILOG = """\
@@ -69,16 +68,16 @@ def _warn_pending_jobs():
     count = len(pending)
     plural = "s" if count != 1 else ""
     verb = "have" if count != 1 else "has"
-    print(f"{count} experiment{plural} currently {verb} in progress status. Run bolt review to update them.")
+    print(f"{count} experiment{plural} currently {verb} in progress status. Run bolt review to update them.\n")
 
 
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
-    if args.command != "log":
-        _warn_pending_jobs()
     if args.command is None:
         print(parser.format_help())
+    if args.command != "log":
+        _warn_pending_jobs()
     args.func(args)
 
 

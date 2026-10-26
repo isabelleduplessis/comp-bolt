@@ -1,0 +1,24 @@
+{
+	"name": "boltproject",
+	"image": "mcr.microsoft.com/devcontainers/base:resolute",
+	"features": {
+		"ghcr.io/devcontainers/features/python:1": {
+			"installTools": false,
+			"version": "3.12"
+		},
+		"ghcr.io/rocker-org/devcontainer-features/r-apt:latest": {
+			"vscodeRSupport": "minimal",
+			"packages": "r-cran-tidyverse,r-cran-scales,r-cran-yaml,r-cran-optparse"
+		}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"GitHub.copilot",
+				"GitHub.copilot-chat",
+				"ms-python.python",
+				"REditorSupport.r"
+			]
+		}
+	}
+}
