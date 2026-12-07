@@ -1,12 +1,10 @@
 # Comp-BOLT
 
-**Comp** **B**io project **O**rganization, **L**ogging, and **T**racing.
+**Comp** **B**io project **O**rganization, **L**ogging, and **T**racing v0.1.0
 
-v0.1.0
+Comp-BOLT is a command-line tool for keeping exploratory computational biology work organized. It keeps project and experiment descriptions, status reviews, notes, and saved command output together with the dynamic code and files they describe. It is intended for quick exploratory analyses (essentially creates a glorified README file) rather than git tracked end-to-end pipelines.
 
-Comp-BOLT is a command-line tool for keeping exploratory computational biology work organized. It brings project and experiment descriptions, status reviews, notes, and saved command output together with the code and files they describe. It is intended for quick, exploratory analyses rather than fully documented end-to-end pipelines.
-
-Use `bolt init` to start a project and `bolt new` to create experiments. Each tracked project or experiment directory gets a hidden `.bolt.yml` metadata file. Experiment directories can be nested. Add notes and results as you work, review experiment status, and generate a Markdown report with `bolt log`.
+Use `bolt init` to start a project and `bolt new` to create experiments. Each tracked project or experiment directory gets a hidden `.bolt.yml` metadata file. Experiment directories can be nested. Add notes and results as you work, review experiment status, and generate a Markdown report with `bolt log`. If you move or rename a directory, your documentation maintains its association to that directory. 
 
 
 
@@ -14,7 +12,7 @@ Use `bolt init` to start a project and `bolt new` to create experiments. Each tr
 
 NOTE python 3.8 or higher required. 
 
-On FH cluster run this before installing. This ensures comp-bolt uses the correct python version without having to reload python after using other software:
+On FH cluster run this before installing or updating. This ensures comp-bolt uses the correct python version without having to reload python after using other software:
 ```bash
 ml Miniforge3
 ```
@@ -32,7 +30,7 @@ cd comp-bolt
 pip install .
 ```
 
-This installs the `bolt` command on your `PATH`.
+This installs the `bolt` command on your PATH.
 
 ### Bonus
 I added this to my .bash_profile so that my directories are color coded based on whether they contain bolt files or not, which lets me know without checking which directories I need to update the documentation for:
@@ -87,10 +85,6 @@ You'll be prompted for a status (`[c]omplete`, `[p]in progress`,
 an experiment multiple times; the full review history is kept, and the most
 recent review becomes its current status. Archived experiments are excluded
 from review selection.
-
-**In-progress warning:** Bolt commands other than `bolt log`, when run inside
-a project, print a non-blocking warning if any non-archived experiments in
-that project are still in progress. Run `bolt review` to update their status.
 
 ### `bolt log`
 
