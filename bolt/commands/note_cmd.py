@@ -2,7 +2,13 @@
 
 import os
 
-from ..context import require_context, save_context, bolt_file_path, load_context
+from ..context import (
+    MAX_DISCOVERY_DEPTH,
+    require_context,
+    save_context,
+    bolt_file_path,
+    load_context,
+)
 from ..utils import now_iso, prompt, choose_from_list, die
 
 
@@ -29,8 +35,8 @@ def register(subparsers):
         "--view",
         action="store_true",
         help=(
-            "Print notes for the current directory and every experiment "
-            "nested inside it, grouped by relative path."
+            "Print notes for the current directory and experiments up to "
+            "three directory levels below it, grouped by relative path."
         ),
     )
     p.set_defaults(func=run)
@@ -43,9 +49,8 @@ def _format_note(note):
     return f"{note['timestamp']}  {preview}"
 
 
-def _collect_notes(root_dir, cwd):
-    """Recursively gather notes from root_dir and every nested experiment
-    below it. Returns a list of (rel_path, name, notes)."""
+def _collect_notes(root_dir, cwd, depth=0):
+    """Gather notes from root_dir and experiments up to three levels below."""
     results = []
     data = load_context(root_dir)
     notes = data.get("notes", [])
@@ -54,12 +59,15 @@ def _collect_notes(root_dir, cwd):
         rel_display = "." if rel == "." else (rel if rel.startswith(".") else f"./{rel}")
         results.append((rel_display, data.get("name"), notes))
 
+    if depth >= MAX_DISCOVERY_DEPTH:
+        return results
+
     for entry in sorted(os.listdir(root_dir)):
         sub = os.path.join(root_dir, entry)
         if os.path.isdir(sub) and os.path.isfile(bolt_file_path(sub)):
             sub_data = load_context(sub)
             if sub_data.get("type") == "experiment":
-                results.extend(_collect_notes(sub, cwd))
+                results.extend(_collect_notes(sub, cwd, depth + 1))
 
     return results
 

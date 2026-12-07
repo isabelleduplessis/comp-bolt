@@ -76,7 +76,7 @@ def main(argv=None):
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
     if args.command is None:
         print(parser.format_help())
-    if args.command != "log":
+    if args.command == "review":
         _warn_pending_jobs()
     args.func(args)
 

@@ -4,7 +4,7 @@ by name: bolt update, bolt archive, bolt review, bolt log.
 
 import os
 
-from .context import bolt_file_path, find_context, load_context
+from .context import MAX_DISCOVERY_DEPTH, bolt_file_path, find_context, load_context
 
 
 def find_subdir_context(name, base=None):
@@ -19,8 +19,7 @@ def find_subdir_context(name, base=None):
 
 
 def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_root=True):
-    """Recursively collect every experiment at or below `root_dir`, including
-    experiments nested arbitrarily deep inside other experiments.
+    """Collect experiments up to MAX_DISCOVERY_DEPTH levels below `root_dir`.
 
     Returns a list of dicts: {dir, data, rel}, where `rel` is a path like
     '.' (root_dir itself), './mapping', or './phylogeny/pathphynder',
@@ -29,7 +28,7 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
     cwd = cwd or os.getcwd()
     results = []
 
-    def walk(directory, data, add_current):
+    def walk(directory, data, add_current, depth):
         is_archived = data.get("archived", False)
         if data.get("type") == "experiment" and add_current and (
             include_archived or not is_archived
@@ -40,6 +39,8 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
 
         if not include_archived and is_archived:
             return
+        if depth >= MAX_DISCOVERY_DEPTH:
+            return
 
         for entry in sorted(os.listdir(directory)):
             sub = os.path.join(directory, entry)
@@ -48,11 +49,13 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
             if os.path.isfile(bolt_file_path(sub)):
                 sub_data = load_context(sub)
                 if sub_data.get("type") == "experiment":
-                    walk(sub, sub_data, add_current=True)
+                    walk(sub, sub_data, add_current=True, depth=depth + 1)
             else:
-                walk_unmanaged(sub)
+                walk_unmanaged(sub, depth + 1)
 
-    def walk_unmanaged(directory):
+    def walk_unmanaged(directory, depth):
+        if depth >= MAX_DISCOVERY_DEPTH:
+            return
         for entry in sorted(os.listdir(directory)):
             sub = os.path.join(directory, entry)
             if not os.path.isdir(sub):
@@ -60,11 +63,11 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
             if os.path.isfile(bolt_file_path(sub)):
                 sub_data = load_context(sub)
                 if sub_data.get("type") == "experiment":
-                    walk(sub, sub_data, add_current=True)
+                    walk(sub, sub_data, add_current=True, depth=depth + 1)
             else:
-                walk_unmanaged(sub)
+                walk_unmanaged(sub, depth + 1)
 
-    walk(root_dir, load_context(root_dir), include_root)
+    walk(root_dir, load_context(root_dir), include_root, depth=0)
 
     return results
 
@@ -74,8 +77,9 @@ def resolve_target(name):
 
     1. A subdirectory of the cwd named `name` with its own .bolt.yml.
     2. The current context itself (its `name` field matches).
-    3. Any experiment nested anywhere below the current context (matched by
-       exact name or by its relative path, e.g. 'exp2/exp3').
+     3. Any experiment nested up to MAX_DISCOVERY_DEPTH levels below the
+         current context (matched by exact name or relative path, e.g.
+         'exp2/exp3').
 
     Returns one of:
       {"kind": "context", "dir": ..., "data": ...}

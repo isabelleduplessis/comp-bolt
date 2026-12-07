@@ -34,6 +34,12 @@ pip install .
 
 This installs the `bolt` command on your `PATH`.
 
+### Bonus
+I added this to my .bash_profile so that my directories are color coded based on whether they contain bolt files or not, which lets me know without checking which directories I need to update the documentation for:
+```
+ls() { local b=${1:-.} s= d n; for d in "${b%/}"/*/; do [[ -e ${d}.bolt.yml ]] && { n=${d%/}; n=${n##*/}; s+="s/\x1b\[01;34m$n\x1b\[0m/\x1b[01;35m$n\x1b[0m/;"; }; done; s+='s/\x1b\[01;34m/\x1b[01;36m/g'; command ls --color=always -C -w "$(tput cols)" "$@" | sed "$s"; }
+```
+
 ## Easy Getting Started
 
 For simplest use starting out, use `bolt init`, `bolt new`, `bolt review`, and `bolt log`. Run commands from within a project or experiment when they operate on the current directory.
@@ -65,8 +71,8 @@ bolt new "pathphynder" -d "Testing PathPhynder placement using different referen
 ### `bolt review`
 
 Review an experiment and record its status. Searches the current
-project/experiment **and every nested experiment below it**, so you can
-review deeply-nested experiments without changing directories.
+project/experiment and nested experiments up to three directory levels below
+it, so you can review nested experiments without changing directories.
 
 ```bash
 bolt review                            # lists every in-progress experiment, e.g.:
@@ -89,7 +95,8 @@ that project are still in progress. Run `bolt review` to update their status.
 ### `bolt log`
 
 Generate a report from the current project or experiment and its nested
-experiments. The Markdown report is printed to stdout by default; archived
+experiments, searching at most three directory levels below the selected
+directory. The Markdown report is printed to stdout by default; archived
 experiments are excluded.
 
 ```bash
@@ -114,7 +121,7 @@ Add a timestamped note to the current project or experiment.
 bolt note "Received additional sequencing data."
 bolt note                 # prompts you to type the note
 bolt note -e / --edit     # fix a typo in an existing note (no history kept)
-bolt note -v              # print notes for this directory and nested experiments
+bolt note -v              # print notes for this directory and experiments up to 3 levels below
 ```
 
 `--edit` lets you select and replace an existing note's text; it does not add
@@ -156,7 +163,8 @@ bolt archive pathphynder --unarchive
 ```
 
 Run `bolt` with no subcommand to show command help and the active/archived
-project and experiment listing for the current Bolt directory.
+project and experiment listing for the current Bolt directory. The listing
+searches at most three directory levels below that directory.
 
 
 ## Metadata format

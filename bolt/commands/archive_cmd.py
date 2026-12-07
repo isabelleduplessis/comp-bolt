@@ -7,7 +7,13 @@ from bolt review's in progress list.
 
 import os
 
-from ..context import save_context, find_context, bolt_file_path, load_context
+from ..context import (
+    MAX_DISCOVERY_DEPTH,
+    save_context,
+    find_context,
+    bolt_file_path,
+    load_context,
+)
 from ..targets import resolve_target
 from ..utils import die
 
@@ -66,7 +72,7 @@ def show_status(_args=None):
     active = []
     archived = []
 
-    def walk(d, dat, prefix="", branch="", is_last=True):
+    def walk(d, dat, prefix="", branch="", is_last=True, depth=0):
         is_archived = dat.get("archived", False)
 
         if dat.get("type") == "project":
@@ -80,7 +86,7 @@ def show_status(_args=None):
         (archived if is_archived else active).append(label)
 
         # An archived experiment's descendants are reported under it, not separately.
-        if not is_archived:
+        if not is_archived and depth < MAX_DISCOVERY_DEPTH:
             children = []
             for entry in sorted(os.listdir(d)):
                 sub = os.path.join(d, entry)
@@ -97,6 +103,7 @@ def show_status(_args=None):
                     child_prefix,
                     "└── " if index == len(children) - 1 else "├── ",
                     index == len(children) - 1,
+                    depth + 1,
                 )
 
     walk(directory, data)

@@ -1,14 +1,19 @@
 """bolt log [name] [-p/--plain]
 
-Generates a documentation report from .bolt.yml metadata, recursing through
-nested experiments. Prints to stdout; redirect with '>' to save a file.
-Archived experiments are excluded.
+Generates a documentation report from .bolt.yml metadata, searching up to
+three directory levels below the selected context. Prints to stdout; redirect
+with '>' to save a file. Archived experiments are excluded.
 """
 
 import os
 from datetime import datetime
 
-from ..context import find_context, bolt_file_path, load_context
+from ..context import (
+    MAX_DISCOVERY_DEPTH,
+    find_context,
+    bolt_file_path,
+    load_context,
+)
 from ..targets import find_subdir_context
 from ..utils import die
 
@@ -19,8 +24,9 @@ def register(subparsers):
         help="Generate a documentation report from Bolt metadata.",
         description=(
             "Generate a report (Markdown by default) from the .bolt.yml "
-            "metadata of the current directory and everything nested inside "
-            "it. Prints to stdout; redirect with '>' to save it to a file. "
+            "metadata of the current directory and up to three directory "
+            "levels below it. Prints to stdout; redirect with '>' to save it "
+            "to a file. "
             "Archived items are excluded."
         ),
     )
@@ -66,16 +72,19 @@ def run(args):
     print(text)
 
 
-def _build_tree(directory):
+def _build_tree(directory, depth=0):
     data = load_context(directory)
     node = {"dir": directory, "data": data, "children": []}
+
+    if depth >= MAX_DISCOVERY_DEPTH:
+        return node
 
     for entry in sorted(os.listdir(directory)):
         sub = os.path.join(directory, entry)
         if os.path.isdir(sub) and os.path.isfile(bolt_file_path(sub)):
             sub_data = load_context(sub)
             if sub_data.get("type") == "experiment" and not sub_data.get("archived", False):
-                node["children"].append(_build_tree(sub))
+                node["children"].append(_build_tree(sub, depth + 1))
 
     return node
 
@@ -152,9 +161,11 @@ def _flatten(node, path, out):
         _flatten(child, f"{path}/{child['data'].get('name')}", out)
 
 
-def _count_archived(directory):
+def _count_archived(directory, depth=0):
     """Archived experiments are excluded from the tree entirely, so re-walk
     the raw filesystem to count them separately for the Abandoned tally."""
+    if depth >= MAX_DISCOVERY_DEPTH:
+        return 0
     count = 0
     for entry in sorted(os.listdir(directory)):
         sub = os.path.join(directory, entry)
@@ -164,7 +175,7 @@ def _count_archived(directory):
                 if sub_data.get("archived", False):
                     count += 1
                 else:
-                    count += _count_archived(sub)
+                    count += _count_archived(sub, depth + 1)
     return count
 
 

@@ -6,6 +6,7 @@ from .utils import die
 from .yaml_io import load_yaml, save_yaml
 
 BOLT_FILE = ".bolt.yml"
+MAX_DISCOVERY_DEPTH = 3
 
 
 def bolt_file_path(directory):
