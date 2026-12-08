@@ -8,10 +8,10 @@ from ..utils import now_iso, prompt, resolve_new_target, die
 def register(subparsers):
     p = subparsers.add_parser(
         "init",
-        help="Create a new Bolt project directory.",
-        description="Create a new project directory with Bolt metadata.",
+        help="Create or initialize a Bolt project.",
+        description="Create a new directory or initialize an existing directory as a Bolt project.",
     )
-    p.add_argument("path", help="Path of the project to create.")
+    p.add_argument("path", help="Path of the project directory.")
     p.add_argument(
         "-d",
         "--description",

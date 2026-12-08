@@ -8,14 +8,14 @@ from ..utils import now_iso, prompt, resolve_new_target, die
 def register(subparsers):
     p = subparsers.add_parser(
         "new",
-        help="Create a new experiment directory inside the current directory.",
+        help="Create or initialize a Bolt experiment.",
         description=(
-            "Create a new experiment directory inside the current directory. "
+            "Create a new directory or initialize an existing directory as a Bolt experiment. "
             "Must be run inside an existing Bolt project or experiment. "
             "Experiments may be nested arbitrarily."
         ),
     )
-    p.add_argument("path", help="Path of the experiment to create.")
+    p.add_argument("path", help="Path of the experiment directory.")
     p.add_argument(
         "-d",
         "--description",
