@@ -2,7 +2,7 @@
 
 Generates a documentation report from .bolt.yml metadata, searching up to
 three directory levels below the selected context. Prints to stdout; redirect
-with '>' to save a file. Archived experiments are excluded.
+with '>' to save a file. Archived analyses are excluded.
 """
 
 import os
@@ -34,7 +34,7 @@ def register(subparsers):
         "name",
         nargs="?",
         default=None,
-        help="Name of a project/experiment to report on, instead of the current directory.",
+        help="Name of a project/analysis to report on, instead of the current directory.",
     )
     p.add_argument(
         "-p",
@@ -53,7 +53,7 @@ def run(args):
             if found_dir is not None and found_data.get("name") == args.name:
                 directory, data = found_dir, found_data
         if directory is None:
-            die(f"No project or experiment named '{args.name}' found here.")
+            die(f"No project or analysis named '{args.name}' found here.")
     else:
         directory, data = find_context()
         if directory is None:
@@ -83,7 +83,7 @@ def _build_tree(directory, depth=0):
         sub = os.path.join(directory, entry)
         if os.path.isdir(sub) and os.path.isfile(bolt_file_path(sub)):
             sub_data = load_context(sub)
-            if sub_data.get("type") == "experiment" and not sub_data.get("archived", False):
+            if sub_data.get("type") == "analysis" and not sub_data.get("archived", False):
                 node["children"].append(_build_tree(sub, depth + 1))
 
     return node
@@ -136,7 +136,7 @@ def _review_lines(reviews):
 
 
 def _tree_lines(root):
-    """Ascii directory-style tree for a single top-level experiment root."""
+    """Ascii directory-style tree for a single top-level analysis root."""
     lines = [f"{root['data'].get('name')}/"]
     lines.extend(_tree_children_lines(root, ""))
     return lines
@@ -162,7 +162,7 @@ def _flatten(node, path, out):
 
 
 def _count_archived(directory, depth=0):
-    """Archived experiments are excluded from the tree entirely, so re-walk
+    """Archived analyses are excluded from the tree entirely, so re-walk
     the raw filesystem to count them separately for the Abandoned tally."""
     if depth >= MAX_DISCOVERY_DEPTH:
         return 0
@@ -171,7 +171,7 @@ def _count_archived(directory, depth=0):
         sub = os.path.join(directory, entry)
         if os.path.isdir(sub) and os.path.isfile(bolt_file_path(sub)):
             sub_data = load_context(sub)
-            if sub_data.get("type") == "experiment":
+            if sub_data.get("type") == "analysis":
                 if sub_data.get("archived", False):
                     count += 1
                 else:
@@ -214,7 +214,7 @@ def _render_report(tree, is_project):
         status = node["data"].get("status", "in progress")
         status_counts[status] = status_counts.get(status, 0) + 1
 
-    out.append(f"**Experiment Directories:** {len(flat)}")
+    out.append(f"**Analysis Directories:** {len(flat)}")
     out.append(f"- Complete: {status_counts.get('complete', 0)}")
     out.append(f"- In Progress: {status_counts.get('in progress', 0)}")
     out.append(f"- Inconclusive: {status_counts.get('inconclusive', 0)}")

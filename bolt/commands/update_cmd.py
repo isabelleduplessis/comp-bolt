@@ -1,6 +1,6 @@
-"""bolt update <project/experiment>
+"""bolt update <project/analysis>
 
-Updates the description of a project or experiment, retaining
+Updates the description of a project or analysis, retaining
 the previous values in an update history with timestamps.
 """
 
@@ -13,20 +13,18 @@ from ..utils import now_iso, prompt, die, resolve_new_target
 def register(subparsers):
     p = subparsers.add_parser(
         "update",
-        help="Update the description of a project or experiment.",
+        help="Update the description of a project or analysis.",
         description=(
-            "Update the description of a project or experiment. "
+            "Update the description of a project or analysis. "
             "Previous values are retained (with timestamps) in its update "
             "history."
         ),
     )
-    p.add_argument(
-        "path",
-        help="Path to the project or experiment to update.",
-    )
+    p.add_argument("path", help="Path to the project or analysis to update.")
     p.set_defaults(func=run)
 
-def run(args): ## only for updating description now
+
+def run(args):  ## only for updating description now
     directory = resolve_new_target(args.path, "directory")
 
     bolt_file = bolt_file_path(directory)
@@ -68,11 +66,11 @@ def run(args): ## only for updating description now
     target = resolve_target(args.name)
 
     if target is None:
-        die(f"No project or experiment named '{args.name}' found here.")
+        die(f"No project or analysis named '{args.name}' found here.")
 
     if target["kind"] == "ambiguous":
         options = ", ".join(m["rel"] for m in target["matches"])
-        die(f"Multiple experiments match '{args.name}' ({options}); specify the full path.")
+        die(f"Multiple analyses match '{args.name}' ({options}); specify the full path.")
 
     directory = target["dir"]
     data = target["data"]

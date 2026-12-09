@@ -1,4 +1,4 @@
-"""Shared target resolution for commands that act on a project or experiment
+"""Shared target resolution for commands that act on a project or analysis
 by name: bolt update, bolt archive, bolt review, bolt log.
 """
 
@@ -18,8 +18,8 @@ def find_subdir_context(name, base=None):
     return None, None
 
 
-def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_root=True):
-    """Collect experiments up to MAX_DISCOVERY_DEPTH levels below `root_dir`.
+def collect_all_analyses(root_dir, cwd=None, include_archived=True, include_root=True):
+    """Collect analyses up to MAX_DISCOVERY_DEPTH levels below `root_dir`.
 
     Returns a list of dicts: {dir, data, rel}, where `rel` is a path like
     '.' (root_dir itself), './mapping', or './phylogeny/pathphynder',
@@ -30,7 +30,7 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
 
     def walk(directory, data, add_current, depth):
         is_archived = data.get("archived", False)
-        if data.get("type") == "experiment" and add_current and (
+        if data.get("type") == "analysis" and add_current and (
             include_archived or not is_archived
         ):
             rel = os.path.relpath(directory, cwd)
@@ -48,7 +48,7 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
                 continue
             if os.path.isfile(bolt_file_path(sub)):
                 sub_data = load_context(sub)
-                if sub_data.get("type") == "experiment":
+                if sub_data.get("type") == "analysis":
                     walk(sub, sub_data, add_current=True, depth=depth + 1)
             else:
                 walk_unmanaged(sub, depth + 1)
@@ -62,7 +62,7 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
                 continue
             if os.path.isfile(bolt_file_path(sub)):
                 sub_data = load_context(sub)
-                if sub_data.get("type") == "experiment":
+                if sub_data.get("type") == "analysis":
                     walk(sub, sub_data, add_current=True, depth=depth + 1)
             else:
                 walk_unmanaged(sub, depth + 1)
@@ -73,19 +73,7 @@ def collect_all_experiments(root_dir, cwd=None, include_archived=True, include_r
 
 
 def resolve_target(name):
-    """Resolve `name` to a project or experiment, searching (in order):
-
-    1. A subdirectory of the cwd named `name` with its own .bolt.yml.
-    2. The current context itself (its `name` field matches).
-     3. Any experiment nested up to MAX_DISCOVERY_DEPTH levels below the
-         current context (matched by exact name or relative path, e.g.
-         'exp2/exp3').
-
-    Returns one of:
-      {"kind": "context", "dir": ..., "data": ...}
-      {"kind": "ambiguous", "matches": [...]}
-      None if nothing matched.
-    """
+    """Resolve `name` to a project or analysis."""
     sub_dir, sub_data = find_subdir_context(name)
     if sub_dir:
         return {"kind": "context", "dir": sub_dir, "data": sub_data}
@@ -97,10 +85,10 @@ def resolve_target(name):
     if data.get("name") == name:
         return {"kind": "context", "dir": directory, "data": data}
 
-    all_exps = collect_all_experiments(directory, include_archived=True, include_root=False)
+    all_analyses = collect_all_analyses(directory, include_archived=True, include_root=False)
     norm = name if name.startswith("./") else f"./{name}"
     matches = [
-        e for e in all_exps
+        e for e in all_analyses
         if e["data"].get("name") == name or e["rel"] in (name, norm)
     ]
     if len(matches) == 1:

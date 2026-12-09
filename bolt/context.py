@@ -1,4 +1,4 @@
-"""Locate and load the Bolt context (nearest project or experiment) for the cwd."""
+"""Locate and load the Bolt context (nearest project or analysis) for the cwd."""
 
 import os
 
@@ -42,7 +42,7 @@ def find_context(start=None):
 def require_context(start=None, allowed_types=None):
     """Find the nearest Bolt context, dying with a helpful error if none exists.
 
-    If `allowed_types` is given (e.g. {"experiment"}), the found context's
+    If `allowed_types` is given (e.g. {"analysis"}), the found context's
     `type` field must be one of them, or bolt dies with an error.
     """
     directory, data = find_context(start)

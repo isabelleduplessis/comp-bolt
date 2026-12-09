@@ -15,8 +15,8 @@ from ..utils import now_iso, prompt, choose_from_list, die
 def register(subparsers):
     p = subparsers.add_parser(
         "note",
-        help="Add, edit, or view timestamped notes on a project/experiment.",
-        description="Add a timestamped note to the current project or experiment.",
+        help="Add, edit, or view timestamped notes on a project/analysis.",
+        description="Add a timestamped note to the current project or analysis.",
     )
     p.add_argument(
         "text",
@@ -35,7 +35,7 @@ def register(subparsers):
         "--view",
         action="store_true",
         help=(
-            "Print notes for the current directory and experiments up to "
+            "Print notes for the current directory and analyses up to "
             "three directory levels below it, grouped by relative path."
         ),
     )
@@ -50,7 +50,7 @@ def _format_note(note):
 
 
 def _collect_notes(root_dir, cwd, depth=0):
-    """Gather notes from root_dir and experiments up to three levels below."""
+    """Gather notes from root_dir and analyses up to three levels below."""
     results = []
     data = load_context(root_dir)
     notes = data.get("notes", [])
@@ -66,14 +66,14 @@ def _collect_notes(root_dir, cwd, depth=0):
         sub = os.path.join(root_dir, entry)
         if os.path.isdir(sub) and os.path.isfile(bolt_file_path(sub)):
             sub_data = load_context(sub)
-            if sub_data.get("type") == "experiment":
+            if sub_data.get("type") == "analysis":
                 results.extend(_collect_notes(sub, cwd, depth + 1))
 
     return results
 
 
 def run(args):
-    directory, data = require_context(allowed_types={"project", "experiment"})
+    directory, data = require_context(allowed_types={"project", "analysis"})
     notes = data.setdefault("notes", [])
 
     if args.view:

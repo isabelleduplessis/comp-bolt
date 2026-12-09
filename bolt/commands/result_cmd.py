@@ -12,7 +12,7 @@ MAX_LINES_WITHOUT_WARNING = 100
 def register(subparsers):
     p = subparsers.add_parser(
         "result",
-        help="Store command output as an experiment/project result.",
+        help="Store command output as an analysis/project result.",
         description=(
             "Store multiline command output as a timestamped result. "
             "Input may come from a pipe or be pasted interactively."
@@ -49,7 +49,7 @@ def _read_result_text():
 
 
 def run(args):
-    directory, data = require_context(allowed_types={"project", "experiment"})
+    directory, data = require_context(allowed_types={"project", "analysis"})
     results = data.setdefault("results", [])
 
     if args.remove:

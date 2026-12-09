@@ -8,18 +8,18 @@ from ..utils import now_iso, prompt, resolve_new_target, die
 def register(subparsers):
     p = subparsers.add_parser(
         "new",
-        help="Create or initialize a Bolt experiment.",
+        help="Create or initialize a Bolt analysis.",
         description=(
-            "Create a new directory or initialize an existing directory as a Bolt experiment. "
-            "Must be run inside an existing Bolt project or experiment. "
-            "Experiments may be nested arbitrarily."
+            "Create a new directory or initialize an existing directory as a Bolt analysis. "
+            "Must be run inside an existing Bolt project or analysis. "
+            "Analyses may be nested arbitrarily."
         ),
     )
-    p.add_argument("path", help="Path of the experiment directory.")
+    p.add_argument("path", help="Path of the analysis directory.")
     p.add_argument(
         "-d",
         "--description",
-        help="Experiment description. If omitted, you will be prompted for one.",
+        help="Analysis description. If omitted, you will be prompted for one.",
     )
     p.set_defaults(func=run)
 
@@ -47,12 +47,12 @@ def run(args): # you don't have to be inside a project to run the command, but t
 
     description = args.description
     if description is None:
-        description = prompt("Experiment description: ")
+        description = prompt("Analysis description: ")
 
     os.makedirs(target_dir, exist_ok=True)
 
     data = {
-        "type": "experiment",
+        "type": "analysis",
         "description": description,
         "created": now_iso(),
         "archived": False,
@@ -67,8 +67,8 @@ def run(args): # you don't have to be inside a project to run the command, but t
     save_context(target_dir, data)
 
     if adopting:
-        print(f"Initialized existing directory '{name}' as an experiment at {target_dir}")
+        print(f"Initialized existing directory '{name}' as an analysis at {target_dir}")
     else:
-        print(f"Created experiment '{name}' at {target_dir}")
+        print(f"Created analysis '{name}' at {target_dir}")
     print(f"Metadata stored in {bolt_file_path(target_dir)}")
     print("Status: in progress")

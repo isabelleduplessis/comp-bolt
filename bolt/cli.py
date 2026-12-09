@@ -15,7 +15,7 @@ from .commands import (
     log_cmd,
 )
 from .context import find_project_root
-from .targets import collect_all_experiments
+from .targets import collect_all_analyses
 
 DESCRIPTION = (
     "Comp-BOLT: Comp Bio project Organization, Logging, and Tracing\n"
@@ -55,20 +55,20 @@ def build_parser():
 
 
 def _warn_pending_jobs():
-    """If run inside a project, warn (non-blocking) about in progress experiments anywhere in it."""
+    """Warn about in-progress analyses anywhere in the project."""
     root_dir, root_data = find_project_root()
     if root_dir is None:
         return
 
-    all_exps = collect_all_experiments(root_dir, cwd=root_dir, include_archived=False)
-    pending = [e for e in all_exps if e["data"].get("status") == "in progress"]
+    all_analyses = collect_all_analyses(root_dir, cwd=root_dir, include_archived=False)
+    pending = [e for e in all_analyses if e["data"].get("status") == "in progress"]
     if not pending:
         return
 
     count = len(pending)
     plural = "s" if count != 1 else ""
     verb = "have" if count != 1 else "has"
-    print(f"{count} experiment{plural} currently {verb} in progress status. Run bolt review to update them.\n")
+    print(f"{count} analysis{plural if count != 1 else ''} currently {verb} in progress status. Run bolt review to update {'them' if count != 1 else 'it'}.\n")
 
 
 def main(argv=None):
