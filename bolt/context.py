@@ -64,7 +64,8 @@ def require_context(start=None, allowed_types=None):
 
 
 def save_context(directory, data):
-    save_yaml(bolt_file_path(directory), data)
+    metadata = {key: value for key, value in data.items() if key != "name"}
+    save_yaml(bolt_file_path(directory), metadata)
 
 
 def find_project_root(start=None):
@@ -86,7 +87,7 @@ def find_project_root(start=None):
             break
         candidate = bolt_file_path(parent)
         if os.path.isfile(candidate):
-            root_dir, root_data = parent, load_yaml(candidate)
+            root_dir, root_data = parent, load_context(parent)
             current = parent
         else:
             break
