@@ -66,9 +66,10 @@ def _warn_pending_jobs():
         return
 
     count = len(pending)
-    plural = "s" if count != 1 else ""
-    verb = "have" if count != 1 else "has"
-    print(f"{count} analysis{plural if count != 1 else ''} currently {verb} in progress status. Run bolt review to update {'them' if count != 1 else 'it'}.\n")
+    noun = "analysis" if count == 1 else "analyses"
+    verb = "has" if count == 1 else "have"
+    pronoun = "it" if count == 1 else "them"
+    print(f"{count} {noun} currently {verb} in progress status. Run bolt review to update {pronoun}.\n")
 
 
 def main(argv=None):
